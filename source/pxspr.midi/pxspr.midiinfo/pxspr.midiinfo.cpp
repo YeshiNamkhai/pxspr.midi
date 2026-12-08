@@ -1,6 +1,7 @@
 #include <memory>
 #include <vector>
 #include <regex>
+#include <string>
 
 #ifdef WIN_VERSION
 #include <Windows.h>
@@ -142,8 +143,8 @@ void midiinfo_enumerateports(t_midiinfo *x)
 
 	for (unsigned int i = 0; i < inputPortCount; ++i)
 	{
-		string name = x->rtMidiIn->getPortName(i);
-		x->inputPorts->push_back(regex_replace(name, filter, ""));
+		std::string name = x->rt_midi_in->getPortName(i);
+		x->input_ports->push_back(std::regex_replace(name, filter, ""));
 	}
 	
 #elif MAC_VERSION
@@ -220,3 +221,4 @@ void midiinfo_outputports(t_midiinfo *x, bool isInputs)
 		}
 	}
 }
+

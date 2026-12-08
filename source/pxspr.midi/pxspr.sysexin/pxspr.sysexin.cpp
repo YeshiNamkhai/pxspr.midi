@@ -3,6 +3,8 @@
 #include <queue>
 #include <mutex>
 #include <regex>
+#include <string>
+#include <algorithm>
 
 #ifdef WIN_VERSION
 #include <Windows.h>
@@ -155,7 +157,7 @@ void sysexin_free(t_pxspr_sysexin *x)
 
 void sysexin_dblclick(t_pxspr_sysexin *x)
 {
-	t_atom_long selected_port_index;
+	t_atom_long selected_port_index = -1;
 
 #ifdef WIN_VERSION
 
@@ -165,13 +167,13 @@ void sysexin_dblclick(t_pxspr_sysexin *x)
 	for (unsigned int i = 0; i < x->ports->size(); ++i)
 		AppendMenu(menu, MF_STRING, i + 1, (*x->ports)[i].c_str());
 
-	if (x->activePortIndex != -1)
-		CheckMenuItem(menu, x->activePortIndex + 1, MF_BYCOMMAND | MF_CHECKED);
+	if (x->active_port_index != -1)
+		CheckMenuItem(menu, static_cast<UINT>(x->active_port_index + 1), MF_BYCOMMAND | MF_CHECKED);
 
 	POINT cursor;
 	GetCursorPos(&cursor);
 
-	selectedPortIndex = TrackPopupMenuEx(menu, TPM_RETURNCMD, cursor.x - 50, cursor.y, wnd, nullptr) - 1;
+	selected_port_index = TrackPopupMenuEx(menu, TPM_RETURNCMD, cursor.x - 50, cursor.y, wnd, nullptr) - 1;
 
 #elif MAC_VERSION
 
@@ -200,7 +202,7 @@ void sysexin_enumerateports(t_pxspr_sysexin *x)
 
 	for (unsigned int i = 0; i < portCount; ++i)
 	{
-		string name = x->rt_midi_in->getPortName(i);
+		std::string name = x->rt_midi_in->getPortName(i);
 		x->ports->push_back(std::regex_replace(name, filter, ""));
 	}
 	
@@ -223,7 +225,7 @@ void sysexin_openportname(t_pxspr_sysexin *x, t_symbol* portName)
 		return;
 	}
 
-	auto result = find(x->ports->begin(), x->ports->end(), portName->s_name);
+	auto result = std::find(x->ports->begin(), x->ports->end(), portName->s_name);
 
 	if (result != x->ports->end())
 		sysexin_openport(x, result - x->ports->begin());

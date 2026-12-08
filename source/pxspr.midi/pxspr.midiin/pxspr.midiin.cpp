@@ -3,6 +3,8 @@
 #include <queue>
 #include <mutex>
 #include <regex>
+#include <string>
+#include <algorithm>
 
 #ifdef WIN_VERSION
 #include <Windows.h>
@@ -81,7 +83,7 @@ void C74_EXPORT ext_main(void* r)
 #else
 	object_post(nullptr, "pxspr.midi V%ld.%ld.%ld %s - DEBUG - %s",
 	            PXSPR_MIDI_VERSION_MAJOR, PXSPR_MIDI_VERSION_MINOR, PXSPR_MIDI_VERSION_BUGFIX,
-	            PXSPR_MIDI_VERSION_SHA, PXSPR_MIDI_COPYRIGHT);
+	            PXSPR_MIDI_SHA, PXSPR_MIDI_COPYRIGHT);
 #endif
 }
 
@@ -159,8 +161,8 @@ void midiin_dblclick(t_pxspr_midiin *x)
 	for (unsigned int i = 0; i < x->ports->size(); ++i)
 		AppendMenu(menu, MF_STRING, i + 1, (*x->ports)[i].c_str());
 
-	if (x->activePortIndex != -1)
-		CheckMenuItem(menu, x->activePortIndex + 1, MF_BYCOMMAND | MF_CHECKED);
+	if (x->active_port_index != -1)
+		CheckMenuItem(menu, static_cast<UINT>(x->active_port_index + 1), MF_BYCOMMAND | MF_CHECKED);
 
 	POINT cursor;
 	GetCursorPos(&cursor);
@@ -192,10 +194,10 @@ void midiin_enumerateports(t_pxspr_midiin *x)
 	
 	std::regex filter(R"( \d+$)");
 
-	for (unsigned int i = 0; i < portCount; ++i)
+	for (unsigned int i = 0; i < port_count; ++i)
 	{
-		string name = x->rtMidiIn->getPortName(i);
-		x->ports->push_back(regex_replace(name, filter, ""));
+		std::string name = x->rt_midi_in->getPortName(i);
+		x->ports->push_back(std::regex_replace(name, filter, ""));
 	}
 	
 #elif MAC_VERSION

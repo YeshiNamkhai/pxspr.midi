@@ -1,6 +1,8 @@
 #include <memory>
 #include <vector>
 #include <regex>
+#include <string>
+#include <algorithm>
 
 #ifdef WIN_VERSION
 #include <Windows.h>
@@ -152,8 +154,8 @@ void midiout_dblclick(t_pxspr_midiout *x)
 	for (unsigned int i = 0; i < x->ports->size(); ++i)
 		AppendMenu(menu, MF_STRING, i + 1, (*x->ports)[i].c_str());
 
-	if (x->activePortIndex != -1)
-		CheckMenuItem(menu, x->active_port_index + 1, MF_BYCOMMAND | MF_CHECKED);
+	if (x->active_port_index != -1)
+		CheckMenuItem(menu, static_cast<UINT>(x->active_port_index + 1), MF_BYCOMMAND | MF_CHECKED);
 
 	POINT cursor;
 	GetCursorPos(&cursor);
@@ -192,7 +194,7 @@ void midiout_openportname(t_pxspr_midiout *x, t_symbol* portName)
 		return;
 	}
 
-	auto result = find(x->ports->begin(), x->ports->end(), portName->s_name);
+	auto result = std::find(x->ports->begin(), x->ports->end(), portName->s_name);
 
 	if (result != x->ports->end())
 		midiout_openport(x, result - x->ports->begin());
