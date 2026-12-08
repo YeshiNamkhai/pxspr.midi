@@ -83,7 +83,7 @@ void C74_EXPORT ext_main(void* r)
 #else
 	object_post(nullptr, "pxspr.midi V%ld.%ld.%ld %s - DEBUG - %s",
 	            PXSPR_MIDI_VERSION_MAJOR, PXSPR_MIDI_VERSION_MINOR, PXSPR_MIDI_VERSION_BUGFIX,
-	            PXSPR_MIDI_SHA, PXSPR_MIDI_COPYRIGHT);
+	            PXSPR_MIDI_VERSION_SHA, PXSPR_MIDI_COPYRIGHT);
 #endif
 }
 
